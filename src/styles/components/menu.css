@@ -12,7 +12,6 @@
 
   .logo-button {
     color: var(--bg-site-logo);
-    
   }
 
   .menu-button {
@@ -64,7 +63,6 @@
     padding-inline-start: var(--padding-inline-menu-mobile-start);
     padding-inline-end: var(--padding-inline-menu-mobile-end);
     background: var(--bg-menu);
-    
   }
 
   .mobile-menu[open].animate .mobile-menu-content {
@@ -85,6 +83,11 @@
     align-items: start;
     gap: var(--gap-navigation-list);
     margin-block-start: var(--margin-block-start-navigation-list);
+  }
+
+  .mobile-menu .mobile-menu-content {
+    block-size: 100vh;
+    block-size: 100dvh;
   }
 
   @media (min-width: 64em) {
@@ -108,9 +111,9 @@
     }
   }
 
-  @supports (block-size: 100dvh) {
+  @media (prefers-reduced-motion: reduce) {
     .mobile-menu-content {
-      block-size: 100dvh;
+      transition: none;
     }
   }
 }
