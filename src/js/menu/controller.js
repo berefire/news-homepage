@@ -1,5 +1,3 @@
-import { prefersReducedMotion } from "../shared/accessibility.js";
-
 export function createMenuController({
   menu,
   menuContent,
@@ -7,6 +5,10 @@ export function createMenuController({
   firstLink,
 }) {
   let isClosing = false;
+
+  function waitForTransitionEnd(element) {
+    return Promise.allSettled( element.getAnimations().map(animation => animation.finished) );
+  }
 
   function setExpanded(expanded) {
     menuButton.setAttribute(
@@ -23,84 +25,39 @@ export function createMenuController({
     document.body.classList.remove("u-no-scroll");
   }
 
-  function focusFirstLink() {
-    firstLink.focus();
-  }
-
-  function restoreFocus() {
-    menuButton.focus();
-  }
-
-  function finishClose() {
-    if (!menu.open) {
-      return;
-    }
-
-    menu.close();
-
-    restoreFocus();
-
-    isClosing = false;
-  }
-
-  function openMenu() {
+  async function openMenu() {
     if (menu.open || isClosing) {
       return;
     }
 
     menu.showModal();
     
-    requestAnimationFrame(() => {
-      menu.getBoundingClientRect();
-      menu.classList.add("animate");
-    });
+    void menuContent.offsetWidth;
 
+    menu.classList.add("animate");
     setExpanded(true);
-
     lockScroll();
+    await waitForTransitionEnd(menuContent);
 
-    setTimeout(() => {
-      if (menu.open) {
-        focusFirstLink();
-      }
-    }, 350);
+    if(menu.open && !isClosing) {
+      firstLink.focus();
+    }
   }
 
-  function closeMenu() {
-    if (!menu.open || isClosing) {
-      return;
-    }
+  async function closeMenu() {
+    if (!menu.open || isClosing) return;
+  
 
     isClosing = true;
-
     setExpanded(false);
-
     unlockScroll();
-
     menu.classList.remove("animate");
 
-    if (prefersReducedMotion()) {
-      finishClose();
-      return;
-    }
+    await waitForTransitionEnd(menuContent);
 
-    const handleTransitionEnd = (event) => {
-      if (event.target !== menuContent) {
-        return;
-      }
-
-      menuContent.removeEventListener(
-        "transitionend",
-        handleTransitionEnd
-      );
-
-      finishClose();
-    };
-
-    menuContent.addEventListener(
-      "transitionend",
-      handleTransitionEnd
-    );
+    isClosing = false;
+    if (menu.open) menu.close();
+    menuButton.focus();
   }
 
   function toggleMenu() {
