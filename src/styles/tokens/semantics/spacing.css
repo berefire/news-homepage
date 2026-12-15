@@ -53,12 +53,11 @@
       --gap-grid-md-row: var(--spacing-300);
       --gap-grid-md-column: 3.375rem;
 
-      --gap-article-list: var(--spacing-500);
+      --gap-article-list: calc( 12 / var(--base) * 1rem );
 
       --padding-inline-new-section: var(--spacing-300);
       --padding-block-new-section: var(--spacing-200);
 
-      --gap-article-list: calc( 12 / var(--base) * 1rem );
     }
   }
 }
